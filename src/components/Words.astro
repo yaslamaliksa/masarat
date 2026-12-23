@@ -1,0 +1,13 @@
+---
+// يقسم العنوان إلى كلمات ترتفع واحدة بعد الأخرى. التقسيم بالكلمة يحفظ اتصال الحروف.
+interface Props { text: string }
+const words = Astro.props.text.split(' ');
+---
+
+{words.map((w, i) => <><span class="w"><span style={`--n:${i}`}>{w}</span></span>{' '}</>)}
+
+<style>
+  .w { display: inline-block; overflow: clip; overflow-clip-margin: 0; padding-block: 0.22em 0.3em; margin-block: -0.22em -0.3em; vertical-align: top; }
+  .w > span { display: inline-block; animation: up 0.85s calc(var(--n) * 0.08s) cubic-bezier(0.16, 0.9, 0.2, 1) backwards; }
+  @keyframes up { from { transform: translateY(125%); } }
+</style>

@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Bars from '../components/Bars.astro';
+import Icon from '../components/Icon.astro';
+import Finder from '../components/Finder.astro';
+import Gate from '../components/Gate.astro';
+import TrackLines from '../components/TrackLines.astro';
+import Steps from '../components/Steps.astro';
+import Proof from '../components/Proof.astro';
+import Closing from '../components/Closing.astro';
+import { generalMessage, whatsapp } from '../data/site';
+import Sectors from '../components/Sectors.astro';
+import Words from '../components/Words.astro';
+import { method } from '../data/tracks';
+---
+
+<Base
+  title="مسارات الأعمال المتكاملة | تطوير أعمال واستثمار وعقار في تبوك"
+  description="شركة سعودية في تبوك تعمل مع المنشآت والمستثمرين والأفراد في الاستثمار وتطوير الأعمال والعقار والأنظمة الرقمية وخيارات التمويل. الجلسة الاستشارية الأولى مجانية."
+>
+  <section class="hero">
+    <div class="wrap">
+      <div class="say">
+        <h1><Words text="مسار واضح لمنشأتك وعقارك واستثمارك" /></h1>
+        <p class="lead">نحن شركة سعودية في تبوك. ندرس وضعك، ونرسم الخطة، ونتابع التنفيذ معك. والجلسة الاستشارية الأولى مجانية.</p>
+        <div class="do">
+          <a class="btn" href={whatsapp('general', generalMessage)} target="_blank" rel="noopener"><Icon name="whatsapp" />ابدأ محادثة</a>
+          <a class="link" href="#finder">اعرف مسارك</a>
+        </div>
+      </div>
+      <Bars />
+    </div>
+  </section>
+  <Finder />
+  <Gate />
+  <TrackLines />
+  <section class="section method" aria-labelledby="method-title">
+    <div class="wrap">
+      <h2 id="method-title" data-r>كيف نعمل معك</h2>
+      <Steps items={method} />
+    </div>
+  </section>
+  <Sectors />
+  <Proof />
+  <Closing
+    title="ابدأ بجلسة استشارية مجانية"
+    text="أخبرنا أين تقف الآن وما الذي تريد الوصول إليه. نسمعك أولًا، ثم نقترح الخطوة التالية."
+    cta="احجز جلستك الأولى"
+    route="general"
+    message={generalMessage}
+  />
+</Base>
+
+<style>
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(28px, 4vw, 64px); padding-top: clamp(36px, 4vw, 60px); }
+  .say { padding-bottom: 60px; align-self: center; }
+  h1 { color: var(--navy); }
+  .say .lead { margin-top: 22px; }
+  /* النص بلا تلاشٍ حتى يُقرأ من أول لحظة */
+  .say .lead, .do { animation: soft 1s 0.1s cubic-bezier(0.16, 0.9, 0.2, 1) backwards; }
+  @keyframes soft { from { transform: translateY(26px); } }
+  .do { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; margin-top: 34px; }
+  .method { padding-top: 0; }
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 44px; }
+    .say { padding-bottom: 0; }
+  }
+  @media (max-width: 480px) { .do .btn { flex: 1 1 100%; } }
+</style>

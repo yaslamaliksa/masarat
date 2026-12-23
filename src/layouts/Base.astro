@@ -1,0 +1,100 @@
+---
+import '@fontsource-variable/alexandria';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2?url';
+import bodyFont from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { company, generalMessage, path, PREVIEW, social, tel, whatsapp, type RouteId } from '../data/site';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  og?: string;
+  noindex?: boolean;
+  route?: RouteId;
+  message?: string;
+  schema?: object[];
+  dock?: boolean;
+}
+const { title, description, og = 'home', noindex = false, route = 'general', message = generalMessage, schema = [], dock = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(path(`/og/${og}.jpg`), Astro.site).href;
+
+const business = {
+  '@type': 'LocalBusiness',
+  '@id': new URL(path('/#company'), Astro.site).href,
+  name: company.name,
+  url: new URL(path('/'), Astro.site).href,
+  logo: new URL(path('/logo.png'), Astro.site).href,
+  image: new URL(path('/logo.png'), Astro.site).href,
+  telephone: company.unified,
+  address: { '@type': 'PostalAddress', addressCountry: 'SA', addressLocality: company.city, streetAddress: company.district },
+  hasMap: company.map,
+  openingHoursSpecification: [['09:00', '12:00'], ['16:00', '22:00']].map(([opens, closes]) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+    opens,
+    closes,
+  })),
+  sameAs: social.map((s) => s.url),
+};
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [business, ...schema] }).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex || PREVIEW ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0b1c3f" />
+    <link rel="icon" type="image/png" href={path('/favicon.png')} />
+    <link rel="apple-touch-icon" href={path('/apple-touch-icon.png')} />
+    <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={bodyFont} crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar_SA" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={jsonLd} />
+  </head>
+  <body class:list={{ docked: dock }}>
+    <a class="skip btn" href="#main">انتقل إلى المحتوى</a>
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    {dock && <nav class="dock dark" aria-label="تواصل سريع">
+      <a class="btn" href={whatsapp(route, message)} target="_blank" rel="noopener"><Icon name="whatsapp" />واتساب</a>
+      <a class="call" href={tel(company.unified)}><Icon name="phone" />اتصال</a>
+    </nav>}
+    <script>
+      import '../scripts/motion.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none; }
+  .dock { display: none; }
+  @media (max-width: 760px) {
+    .dock { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #2b4371; }
+    .dock .btn { min-height: 48px; }
+    .call { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px solid #58719f; border-radius: var(--radius); color: #fff; font-weight: 600; text-decoration: none; }
+    .call :global(svg) { width: 20px; }
+    .docked { padding-bottom: calc(69px + env(safe-area-inset-bottom)); background: var(--navy); }
+    main { background: var(--paper); }
+  }
+</style>

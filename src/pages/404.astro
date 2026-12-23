@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Bars from '../components/Bars.astro';
+import { company, path } from '../data/site';
+---
+
+<Base title={`الصفحة غير موجودة | ${company.name}`} description="الصفحة التي طلبتها غير موجودة. اختر أحد المسارات الخمسة أو عد إلى الرئيسية." noindex>
+  <section class="wrap">
+    <div>
+      <h1>هذا الطريق لا يصل إلى صفحة</h1>
+      <p class="lead">ربما تغيّر الرابط أو كُتب ناقصًا. اختر أحد المسارات، أو عد إلى البداية.</p>
+      <a class="btn" href={path('/')}>عد إلى الرئيسية</a>
+    </div>
+    <Bars compact />
+  </section>
+</Base>
+
+<style>
+  section { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(36px, 6vw, 110px); padding-block: clamp(40px, 6vw, 90px); }
+  h1 { font-size: var(--t-1); color: var(--navy); }
+  .lead { margin: 18px 0 30px; }
+  @media (max-width: 860px) { section { grid-template-columns: 1fr; } }
+</style>

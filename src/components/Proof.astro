@@ -1,0 +1,19 @@
+---
+// لا يظهر ما دامت قائمة proof في src/data/site.ts فارغة.
+import { proof } from '../data/site';
+---
+
+{proof.length > 0 && (
+  <section class="section" aria-labelledby="proof-title">
+    <div class="wrap">
+      <h2 id="proof-title">من عملنا</h2>
+      <ul>{proof.map((p) => <li><h3>{p.title}</h3><p>{p.text}</p><p class="src">{p.source}</p></li>)}</ul>
+    </div>
+  </section>
+)}
+
+<style>
+  ul { display: grid; gap: 40px; margin-top: 40px; }
+  li { max-width: 44em; }
+  .src { color: var(--muted); font-size: var(--t-small); }
+</style>

@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { company, departments, international, phoneFor, pretty, social, tel } from '../data/site';
+import { tracks } from '../data/tracks';
+
+const hello = (name: string) => encodeURIComponent(`السلام عليكم، أود التواصل مع قسم ${name} في مسارات.`);
+---
+
+<Base
+  title={`تواصل معنا | ${company.name}`}
+  description="راسل القسم المناسب في مسارات الأعمال المتكاملة عبر واتساب، أو اتصل على 920005009، أو زرنا في حي المروج ب بتبوك."
+  og="contact"
+  dock={false}
+>
+  <section class="wrap top">
+    <h1>تواصل معنا</h1>
+    <p class="lead">اكتب لنا باختصار، ونجهّز لك رسالة واتساب موجهة إلى القسم المناسب.</p>
+  </section>
+
+  <div class="wrap grid">
+    <section aria-labelledby="form-title">
+      <h2 id="form-title">أرسل طلبك</h2>
+      <form id="contact-form" action={`https://wa.me/${international(phoneFor('general'))}`} method="get" target="_blank" novalidate>
+        <div class="field">
+          <label for="f-name">الاسم</label>
+          <input id="f-name" type="text" autocomplete="name" required aria-describedby="e-name" />
+          <p class="err" id="e-name" hidden>اكتب اسمك حتى نعرف كيف نخاطبك.</p>
+        </div>
+        <div class="field">
+          <label for="f-org">اسم المنشأة <span>(اختياري)</span></label>
+          <input id="f-org" type="text" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="f-track">المسار</label>
+          <select id="f-track" required aria-describedby="e-track">
+            <option value="">اختر المسار</option>
+            {tracks.map((t) => <option value={t.name} data-phone={international(phoneFor(t.id))}>{t.name}</option>)}
+            <option value="لم أحدد بعد" data-phone={international(phoneFor('general'))}>لم أحدد بعد</option>
+          </select>
+          <p class="err" id="e-track" hidden>اختر مسارًا، أو «لم أحدد بعد».</p>
+        </div>
+        <div class="field">
+          <label for="f-text">نبذة عن احتياجك</label>
+          <textarea id="f-text" name="text" rows="4" required aria-describedby="h-text e-text"></textarea>
+          <p class="hint" id="h-text">يكفي سطر أو سطران. لا تكتب رقم الهوية أو بيانات البنك.</p>
+          <p class="err" id="e-text" hidden>اكتب نبذة قصيرة حتى يصل طلبك إلى الشخص المناسب.</p>
+        </div>
+        <button class="btn" type="submit"><Icon name="whatsapp" />جهّز رسالة واتساب</button>
+        <p class="hint">تُفتح المحادثة ورسالتك مكتوبة، ولا تُرسل حتى تضغط إرسال في واتساب. لا يحفظ الموقع بياناتك.</p>
+      </form>
+      <div id="sent" class="sent" role="status" hidden>
+        <p><strong>رسالتك جاهزة.</strong> إن لم يُفتح واتساب تلقائيًا، استخدم أحد الخيارين:</p>
+        <p class="alt">
+          <a class="link" id="sent-link" href="#" target="_blank" rel="noopener">افتح المحادثة</a>
+          <button class="link" id="copy" type="button">انسخ نص الرسالة</button>
+        </p>
+        <p>أو اتصل على <a href={tel(company.unified)}><bdi>{company.unified}</bdi></a>.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="direct">
+      <h2 id="direct">أو تواصل مباشرة</h2>
+      <p class="unified"><span>الرقم الموحد</span><a class="display" href={tel(company.unified)}><bdi>{company.unified}</bdi></a></p>
+      <ul>
+        {Object.values(departments).map((d) => d.phones.map((p) => (
+          <li>
+            <span class="dep">{d.name}</span>
+            <a class="phone" href={tel(p)}><span class="vh">اتصل على </span><bdi>{pretty(p)}</bdi></a>
+            <a class="wa" href={`https://wa.me/${international(p)}?text=${hello(d.name)}`} target="_blank" rel="noopener"><Icon name="whatsapp" /><span class="vh">راسل {d.name} على الرقم {p} عبر </span>واتساب</a>
+          </li>
+        )))}
+      </ul>
+      <h3>زيارة المكتب</h3>
+      <p>{company.city}، {company.district}</p>
+      <p><a class="link" href={company.map} target="_blank" rel="noopener">افتح الموقع في الخريطة</a></p>
+      <h3>أوقات العمل</h3>
+      <p>{company.hours.days}<br />{company.hours.morning}<br />{company.hours.evening}</p>
+      <h3>حساباتنا</h3>
+      <p class="social">{social.map((s) => <a class="link" href={s.url} target="_blank" rel="noopener">{s.name}</a>)}</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const field = <T extends HTMLElement>(id: string) => document.querySelector<T>(id)!;
+  const name = field<HTMLInputElement>('#f-name');
+  const org = field<HTMLInputElement>('#f-org');
+  const track = field<HTMLSelectElement>('#f-track');
+  const text = field<HTMLTextAreaElement>('#f-text');
+  const sent = field('#sent');
+  const link = field<HTMLAnchorElement>('#sent-link');
+  const copy = field<HTMLButtonElement>('#copy');
+  const required = [name, track, text];
+  let message = '';
+
+  const validate = (el: (typeof required)[number]) => {
+    const bad = !el.value.trim();
+    el.toggleAttribute('aria-invalid', false);
+    if (bad) el.setAttribute('aria-invalid', 'true');
+    field('#' + el.id.replace('f-', 'e-')).hidden = !bad;
+    return !bad;
+  };
+  for (const el of required) el.addEventListener('input', () => el.hasAttribute('aria-invalid') && validate(el));
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const invalid = required.filter((el) => !validate(el));
+    if (invalid.length) return invalid[0].focus();
+
+    const from = org.value.trim() ? ` من ${org.value.trim()}` : '';
+    message = `السلام عليكم، أنا ${name.value.trim()}${from}.\nالمسار: ${track.value}\n${text.value.trim()}`;
+    link.href = `https://wa.me/${track.selectedOptions[0].dataset.phone}?text=${encodeURIComponent(message)}`;
+    sent.hidden = false;
+    copy.textContent = 'انسخ نص الرسالة';
+    const tab = window.open(link.href, '_blank');
+    if (tab) tab.opener = null;
+    else link.focus();
+  });
+
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      copy.textContent = 'نُسخ النص';
+    } catch {
+      copy.textContent = 'تعذّر النسخ، افتح المحادثة';
+    }
+  });
+</script>
+
+<style>
+  .top { padding-block: clamp(40px, 5vw, 80px) clamp(28px, 4vw, 56px); }
+  h1 { color: var(--navy); }
+  .lead { margin-top: 14px; }
+  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 64px clamp(40px, 8vw, 130px); padding-bottom: var(--section); }
+  h2 { font-size: var(--t-2); margin-bottom: 22px; }
+  .field { margin-bottom: 22px; }
+  label { display: block; margin-bottom: 6px; font-weight: 600; }
+  label span { font-weight: 400; color: var(--muted); }
+  input, select, textarea { width: 100%; min-height: 54px; padding: 12px 16px; border: 1.5px solid #6c7b98; border-radius: var(--radius); background: #fff; color: var(--ink); font: 400 1.05rem/1.7 var(--body); }
+  textarea { resize: vertical; }
+  select { appearance: none; padding-inline-end: 44px; background: linear-gradient(45deg, #0000 50%, var(--ink) 50%) 18px 24px / 7px 7px no-repeat, linear-gradient(-45deg, #0000 50%, var(--ink) 50%) 25px 24px / 7px 7px no-repeat, #fff; }
+  :is(input, select, textarea):focus-visible { outline-offset: 0; }
+  [aria-invalid] { border-color: #b3261e; }
+  .err { margin-top: 6px; color: #b3261e; font-weight: 600; font-size: var(--t-small); }
+  .hint { margin-top: 6px; color: var(--muted); font-size: var(--t-small); }
+  form .btn + .hint { margin-top: 14px; max-width: 34em; }
+  .sent { margin-top: 26px; padding: 22px 24px; background: var(--tint); border-radius: var(--radius); }
+  .alt { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+  button.link { padding: 0; border: 0; background: none; color: inherit; font: 600 1em/1.8 var(--body); text-decoration: underline 2px var(--gold); text-underline-offset: 7px; cursor: pointer; }
+  .unified span { display: block; color: var(--muted); }
+  .unified a { display: inline-flex; min-height: 56px; align-items: center; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.9rem); font-weight: 700; color: var(--navy); text-decoration: none; }
+  ul { margin-top: 14px; }
+  li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 18px; padding-block: 12px; border-top: 1px solid var(--line); }
+  .dep { grid-column: 1 / -1; color: var(--muted); font-size: var(--t-small); }
+  .phone { display: inline-flex; align-items: center; min-height: 44px; font: 600 1.2rem/1.5 var(--display); text-decoration: none; }
+  .wa { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-underline-offset: 6px; }
+  .wa :global(svg) { width: 20px; }
+  h3 { margin-top: 30px; font-size: 1.15rem; }
+  .social { display: flex; flex-wrap: wrap; gap: 0 26px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { form .btn { width: 100%; } }
+</style>

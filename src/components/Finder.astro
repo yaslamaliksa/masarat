@@ -1,0 +1,62 @@
+---
+// يعمل بلا JavaScript: خيارات راديو، ولكل خيار إجابته بعده مباشرة.
+import Icon from './Icon.astro';
+import { whatsapp } from '../data/site';
+import { situations, tracks, trackUrl } from '../data/tracks';
+---
+
+<section id="finder" class="dark section" aria-labelledby="finder-title">
+  <div class="wrap">
+    <h2 id="finder-title" data-r>أين تقف الآن؟</h2>
+    <p class="lead">اختر أقرب وصف لوضعك، وسنفتح لك المحادثة مع القسم المناسب.</p>
+    <fieldset class="finder-set">
+      <legend class="vh">وضعك الحالي</legend>
+      {situations.map((s, i) => {
+        const track = tracks.find((t) => t.id === s.track)!;
+        return (
+          <>
+            <input class="vh" type="radio" name="situation" id={`s${i}`} checked={i === 0} />
+            <label for={`s${i}`} class="display">{s.says}</label>
+            <div class="answer">
+              <p class="name display">{track.name}</p>
+              <p>{s.answer}</p>
+              <a class="btn" href={whatsapp(s.track, s.message)} target="_blank" rel="noopener"><Icon name="whatsapp" />{track.cta}</a>
+              <a class="link" href={trackUrl(track.id)}>اقرأ عن مسار {track.name}</a>
+            </div>
+          </>
+        );
+      })}
+      <svg class="wire" aria-hidden="true"><path /></svg>
+    </fieldset>
+  </div>
+</section>
+
+<style>
+  .lead { margin-top: 14px; }
+  fieldset { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; column-gap: clamp(32px, 6vw, 100px); margin-top: clamp(32px, 4vw, 60px); }
+  label { position: relative; grid-column: 1; display: flex; align-items: center; min-height: clamp(62px, 6vw, 84px); padding-inline-start: 40px; border-bottom: 1px solid #2f4778; cursor: pointer; font-size: clamp(1.15rem, 0.95rem + 1vw, 1.75rem); font-weight: 500; color: #b9c7e0; transition: color 0.2s, padding 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  label::before { content: ''; position: absolute; inset-inline-start: 4px; width: 18px; height: 18px; border: 2px solid #7d92ba; border-radius: 50%; }
+  label:hover { color: #fff; padding-inline-start: 50px; }
+  input:checked + label { color: #fff; font-weight: 700; border-color: var(--gold); }
+  input:checked + label::before { border-color: var(--gold); background: var(--gold); box-shadow: inset 0 0 0 3px var(--navy); }
+  input:focus-visible + label { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .answer { display: none; grid-column: 2; grid-row: 1 / span 5; align-self: center; border-inline-start: 3px solid var(--gold); padding-inline-start: clamp(22px, 3vw, 44px); }
+  input:checked + label + .answer { display: block; }
+  .answer > * { animation: enter 0.6s cubic-bezier(0.16, 0.9, 0.2, 1) backwards; }
+  .answer > :nth-child(1) { animation-delay: 0.16s; }
+  .answer > :nth-child(2) { animation-delay: 0.23s; }
+  .answer > :nth-child(3) { animation-delay: 0.3s; }
+  .answer > :nth-child(4) { animation-delay: 0.37s; }
+  @keyframes enter { from { opacity: 0; transform: translateX(34px); } }
+  .wire { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; overflow: visible; }
+  .wire path { fill: none; stroke: var(--gold); stroke-width: 3; }
+  .name { color: var(--gold); font-size: var(--t-2); margin-bottom: 8px; }
+  .answer p:not(.name) { font-size: 1.15rem; max-width: 26em; }
+  .btn { margin-top: 24px; }
+  .link { display: flex; width: fit-content; margin-top: 10px; color: #fff; }
+  @media (max-width: 760px) {
+    fieldset { display: block; }
+    .answer { margin-block: 20px 26px; }
+    .btn { width: 100%; }
+  }
+</style>

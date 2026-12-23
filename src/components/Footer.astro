@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import mark from '../assets/logo-mark.png';
+import { company, path, social, tel } from '../data/site';
+import { tracks, trackUrl } from '../data/tracks';
+---
+
+<footer class="dark">
+  <div class="wrap grid">
+    <div class="id">
+      <Image src={mark} alt="" height={92} width={43} densities={[1, 2]} />
+      <p class="display">{company.name}</p>
+    </div>
+    <nav aria-label="المسارات">
+      <h2>المسارات</h2>
+      <ul>{tracks.map((t) => <li><a href={trackUrl(t.id)}>{t.name}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="الشركة">
+      <h2>الشركة</h2>
+      <ul>
+        <li><a href={path('/about/')}>من نحن</a></li>
+        <li><a href={path('/contact/')}>تواصل معنا</a></li>
+        <li><a href={path('/privacy/')}>الخصوصية</a></li>
+        {social.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.name}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <h2>زرنا أو اتصل</h2>
+      <p><a class="big" href={tel(company.unified)}><bdi>{company.unified}</bdi></a></p>
+      <p><a class="map" href={company.map} target="_blank" rel="noopener">{company.city}، {company.district}</a></p>
+      <p>{company.hours.days}<br />{company.hours.morning}<br />{company.hours.evening}</p>
+    </div>
+  </div>
+  <p class="wrap copy">© {new Date().getFullYear()} {company.name}</p>
+</footer>
+
+<style>
+  footer { padding-block: clamp(56px, 7vw, 96px) 28px; font-size: var(--t-small); border-top: 1px solid #2b4371; }
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.4fr; gap: 40px; }
+  .id p { margin-top: 18px; max-width: 9em; font-size: 1.35rem; color: #fff; }
+  .id img { height: 92px; width: auto; }
+  h2 { font-size: 1.05rem; margin-bottom: 8px; }
+  li a, .map { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  li a:hover, .map:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .big { display: inline-flex; align-items: center; min-height: 48px; font: 700 1.6rem/1.4 var(--display); color: #fff; text-decoration: none; }
+  .copy { margin-top: 48px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } .id, .grid > :last-child { grid-column: 1 / -1; } }
+</style>

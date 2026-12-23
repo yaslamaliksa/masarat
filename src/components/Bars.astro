@@ -1,0 +1,111 @@
+---
+// أعمدة الشعار الخمسة هي المسارات الخمسة، وهي روابط التنقل بينها.
+// في الرئيسية تصبح الأعمدة نوافذ: تظهر من خلالها صورة المسار النشط (src/scripts/motion.ts).
+import { getImage } from 'astro:assets';
+import city from '../assets/city.webp';
+import { tracks, trackUrl } from '../data/tracks';
+interface Props { current?: string; compact?: boolean }
+const { current, compact = false } = Astro.props;
+const photos = compact ? [] : await Promise.all(
+  tracks.map((t) => getImage({ src: t.id === 'investment' ? city : t.image, format: 'webp', quality: 68, width: Math.min(1200, (t.id === 'investment' ? city : t.image).width) })),
+);
+const vars = photos.map((p, k) => `--photo${k}:url(${p.src})`).join(';');
+---
+
+<nav class:list={['bars', compact ? 'compact' : 'photo']} aria-label="المسارات الخمسة" style={vars}>
+  <ul>
+    {tracks.map((t, i) => (
+      <li style={`--i:${i}`}>
+        <a href={trackUrl(t.id)} aria-current={t.id === current ? 'page' : undefined}>
+          <span class="col" aria-hidden="true">{photos.map((_, k) => <i style={`--img:var(--photo${k});--at:${['24%', '42%', '62%', '50%', '40%'][k]}`}></i>)}</span>
+          <span class="name">{t.name}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <span class="base" aria-hidden="true"></span>
+  <span class="trunk" aria-hidden="true"></span>
+  {!compact && <button class="pause" type="button" aria-label="إيقاف تبديل الصور"><span></span></button>}
+</nav>
+
+<style>
+  .bars {
+    --step: clamp(40px, 5.9vw, 92px);
+    --w: calc(var(--step) * 0.76);
+    --row: clamp(58px, 5.5vw, 82px);
+    --drop: calc(var(--step) * 0.5);
+    --foot: clamp(80px, 9vw, 140px);
+    --all-w: calc(var(--step) * 4 + var(--w));
+    --all-h: calc(5 * var(--row) + var(--foot) * 0.4 + 4 * var(--drop));
+    position: relative;
+    padding-bottom: calc(var(--foot) + var(--drop) * 5);
+    view-transition-name: bars;
+  }
+  .compact { --step: clamp(34px, 3.2vw, 46px); --w: calc(var(--step) * 0.6); --row: 54px; --foot: 40px; }
+  li { position: relative; height: var(--row); }
+  /* الأعمدة تتباعد عند مغادرة الواجهة */
+  .photo li { transform: translateY(calc(var(--leave, 0) * (var(--i) - 4.4) * 58px)); }
+  a {
+    display: flex; align-items: center; height: 100%; width: fit-content;
+    margin-inline-start: calc(var(--i) * var(--step));
+    padding-inline-start: calc(var(--w) + clamp(12px, 1.4vw, 22px));
+    text-decoration: none; color: var(--navy);
+    font: 700 clamp(1.15rem, 0.95rem + 0.85vw, 1.65rem) / 1.3 var(--display);
+  }
+  .compact a { font-size: 1.12rem; font-weight: 600; }
+  .name { background: linear-gradient(#b98f4a, #b98f4a) 100% 100% / 0 3px no-repeat; padding-bottom: 6px; transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  a:hover .name, .active .name { background-size: 100% 3px; }
+  .photo .active .name { transform: translateX(-8px); }
+
+  .col {
+    --cut: calc(var(--w) * 0.95);
+    position: absolute; top: 0; inset-inline-start: calc(var(--i) * var(--step)); width: var(--w); overflow: hidden;
+    height: calc((5 - var(--i)) * var(--row) + var(--foot) * 0.4 + var(--i) * var(--drop));
+    background: var(--navy);
+    clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--w) * 0.5), 0 100%);
+    transition: background-color 0.25s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: rise 1.25s calc(0.2s + var(--i) * 0.13s) cubic-bezier(0.16, 0.9, 0.2, 1) backwards;
+  }
+  .photo .active .col { transform: translateY(-14px); }
+  /* كل عمود يعرض الجزء الذي يخصه من صورة واحدة تمتد على الأعمدة كلها */
+  .col i {
+    position: absolute; width: var(--all-w); height: var(--all-h);
+    top: calc(var(--i) * var(--row) * -1); inset-inline-start: calc(var(--i) * var(--step) * -1);
+    background: var(--at, 50%) 50% / cover no-repeat; visibility: hidden;
+    transform: translate(calc(var(--mx, 0) * 34px), calc(var(--my, 0) * 24px)) scale(1.1);
+    clip-path: inset(100% 0 0 0);
+  }
+  .col i.loaded { background-image: linear-gradient(to top, rgb(11 28 63 / 0.55), rgb(11 28 63 / 0.05) 55%), var(--img); }
+  .col i.prev { visibility: visible; clip-path: inset(0); z-index: 1; }
+  .col i.on { visibility: visible; clip-path: inset(0); z-index: 2; transition: clip-path 0.95s calc(var(--i) * 0.08s) cubic-bezier(0.7, 0, 0.15, 1); }
+
+  .compact a:hover .col, [aria-current] .col { background: #b98f4a; }
+  .compact a:not([aria-current]) .col { background: #a9b7cf; }
+  .compact a:not([aria-current]):hover .col { background: var(--navy); }
+
+  .base {
+    position: absolute; inset-inline-start: 0; height: 3px; background: #b98f4a;
+    top: calc(5 * var(--row) + var(--foot) * 0.4 + 10px);
+    width: calc(var(--all-w) * 1.118);
+    transform-origin: 100% 0; transform: rotate(-26.565deg);
+    animation: slide 0.7s 0.22s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+  .trunk {
+    position: absolute; inset-inline-start: calc(var(--all-w) - 3px); bottom: 0; width: 3px; background: #b98f4a;
+    top: calc(5 * var(--row) + var(--foot) * 0.4 + 10px + var(--all-w) * 0.5);
+    transform-origin: 50% 100%; animation: grow 0.3s ease-in backwards;
+  }
+  /* الأعمدة تصل متحولة من الرئيسية، فلا تعيد الصعود */
+  .compact .col, .compact .base { animation: none; }
+  .compact .trunk { display: none; }
+  .compact { padding-bottom: calc(var(--foot) + var(--drop) * 4); }
+
+  .pause { display: none; position: absolute; inset-inline-start: 0; bottom: 14px; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; place-items: center; }
+  .live .pause { display: grid; }
+  .pause span { width: 14px; height: 16px; border: solid var(--navy); border-width: 0 4px; }
+  .pause[data-paused='true'] span { width: 0; height: 0; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent var(--navy); }
+
+  @keyframes rise { from { clip-path: polygon(0 100%, 100% calc(100% - var(--w) * 0.5), 100% calc(100% - var(--w) * 0.5), 0 100%); } }
+  @keyframes slide { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes grow { from { transform: scaleY(0); } }
+</style>

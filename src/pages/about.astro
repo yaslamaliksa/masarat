@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import Words from '../components/Words.astro';
+import { company, generalMessage } from '../data/site';
+
+const values = [
+  ['الشراكة', 'الوضوح'],
+  ['الجودة', 'الشفافية'],
+  ['النزاهة', 'الابتكار'],
+  ['الالتزام', 'رضا العملاء'],
+].flat();
+const goals = [
+  'رفع كفاءة تشغيل المنشآت وتقليل الهدر.',
+  'بناء هياكل وإجراءات واضحة تتسع مع النمو.',
+  'تسريع التحول الرقمي في القطاع الخاص.',
+  'الإسهام في مستهدفات رؤية المملكة 2030.',
+];
+---
+
+<Base
+  title={`من نحن | ${company.name}`}
+  description="تعرّف على مسارات الأعمال المتكاملة: شركة سعودية في تبوك تعمل في الاستثمار وتطوير الأعمال والعقار والتقنية، ورؤيتها ورسالتها وقيمها."
+  og="about"
+>
+  <section class="wrap top">
+    <h1><Words text="نقيس نجاحنا بما يتحقق عندك" /></h1>
+    <p class="lead">مسارات الأعمال المتكاملة شركة سعودية في تبوك للاستثمار والتطوير. نجمع خمسة مسارات تحت سقف واحد، لأن قرارات العمل والمال والعقار والتقنية نادرًا ما تأتي منفصلة.</p>
+  </section>
+
+  <section class="section dark" aria-labelledby="vision">
+    <div class="wrap pair">
+      <div data-r>
+        <h2 id="vision">رؤيتنا</h2>
+        <p>أن نكون الشريك الأول للمنشآت الطموحة في المملكة، في نمو منظم ومستدام يقوم على وضوح المسار وجودة التنفيذ.</p>
+      </div>
+      <div data-r>
+        <h2>رسالتنا</h2>
+        <p>أن نحوّل أفكار المنشآت وخططها إلى أنظمة عمل قابلة للتنفيذ والقياس، بحلول تناسب واقع كل عميل، وبنزاهة وشفافية.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="values">
+    <div class="wrap split">
+      <h2 id="values">قيمنا</h2>
+      <ul class="values display">{values.map((v) => <li data-r>{v}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section goals" aria-labelledby="goals">
+    <div class="wrap split">
+      <h2 id="goals">ما نعمل من أجله</h2>
+      <ul>{goals.map((g) => <li data-r>{g}</li>)}</ul>
+    </div>
+  </section>
+
+  <Closing title="لنتعرف على عملك" text="الجلسة الاستشارية الأولى مجانية. نسمع منك، ونخبرك بصراحة إن كنا مناسبين لك." cta="ابدأ محادثة" route="general" message={generalMessage} />
+</Base>
+
+<style>
+  .top { padding-block: clamp(48px, 7vw, 110px); }
+  h1 { color: var(--navy); max-width: 13em; }
+  .lead { margin-top: 24px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 48px clamp(32px, 7vw, 120px); }
+  .pair p { margin-top: 18px; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.5rem); line-height: 1.8; }
+  .split { display: grid; grid-template-columns: 1fr 1.9fr; gap: 24px clamp(32px, 6vw, 100px); align-items: start; }
+  .values { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; color: var(--navy); }
+  .values li { font-size: clamp(1.3rem, 1rem + 1.7vw, 2.3rem); font-weight: 600; line-height: 1.8; }
+  .goals { background: var(--tint); }
+  .goals li { padding-block: 20px; border-top: 1px solid #c3cfe1; font-size: 1.25rem; }
+  .goals li:first-child { border-top: 0; padding-top: 6px; }
+  @media (max-width: 760px) { .pair, .split { grid-template-columns: 1fr; } }
+</style>

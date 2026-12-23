@@ -1,0 +1,68 @@
+---
+// مشهد يتبع التمرير الطبيعي: أعمدة الشعار تنفتح حتى تملأ الشاشة.
+// ‎--p يأتي من motion.ts، ودون JavaScript يظهر المشهد مكتملًا.
+import { Image } from 'astro:assets';
+import city from '../assets/city.webp';
+
+const mix = (a: string, b: string, i: number) => `calc(${a} * (1 - var(--e${i})) + ${b} * var(--e${i}))`;
+const shape = (start: (i: number) => { x: number; w: number; top: number; bottom: number }, cut: number) => {
+  const loops = [0, 1, 2, 3, 4].map((i) => {
+    const s = start(i);
+    const left = mix(`${s.x}%`, `${i * 20 - 0.1}%`, i);
+    const right = mix(`${s.x + s.w}%`, `${i * 20 + 20.1}%`, i);
+    return [
+      `${left} ${mix(`${s.top + cut}%`, '0%', i)}`,
+      `${right} ${mix(`${s.top}%`, '0%', i)}`,
+      `${right} ${mix(`${s.bottom}%`, '100%', i)}`,
+      `${left} ${mix(`${s.bottom + cut * 0.55}%`, '100%', i)}`,
+    ];
+  });
+  // مضلع واحد يضم الأعمدة الخمسة: نعود من الطريق نفسه حتى لا تظهر الوصلات
+  const go = loops.flatMap((l) => [...l, l[0]]);
+  const back = loops.slice(0, -1).reverse().map((l) => l[0]);
+  return `polygon(${[...go, ...back].join(',')})`;
+};
+const wide = shape((i) => ({ x: 7 + i * 8.6, w: 6.5, top: 62 - i * 11, bottom: 89 - i * 5 }), 8);
+const tall = shape((i) => ({ x: 6 + i * 18.4, w: 14, top: 68 - i * 7, bottom: 92 - i * 2.6 }), 5);
+---
+
+<section class="gate" data-progress data-from="0" data-span="1.9" aria-labelledby="gate-title" style={`--wide:${wide};--tall:${tall}`}>
+  <div class="scene">
+    <div class="window"><Image src={city} alt="" widths={[760, 1100, 1536]} sizes="(max-aspect-ratio: 1/1) 240vh, 100vw" loading="lazy" quality={76} /></div>
+    <h2 id="gate-title">
+      <span class="one">خمسة مسارات</span>
+      <span class="two"><span class="keep">ووجهة واحدة:</span> <span class="keep">هدفك</span></span>
+    </h2>
+  </div>
+</section>
+
+<style>
+  .gate {
+    height: 290vh;
+    --p: 1;
+    --e0: calc(clamp(0, (var(--p) - 0.17) / 0.5, 1) * clamp(0, (var(--p) - 0.17) / 0.5, 1) * (3 - 2 * clamp(0, (var(--p) - 0.17) / 0.5, 1)));
+    --e1: calc(clamp(0, (var(--p) - 0.14) / 0.5, 1) * clamp(0, (var(--p) - 0.14) / 0.5, 1) * (3 - 2 * clamp(0, (var(--p) - 0.14) / 0.5, 1)));
+    --e2: calc(clamp(0, (var(--p) - 0.11) / 0.5, 1) * clamp(0, (var(--p) - 0.11) / 0.5, 1) * (3 - 2 * clamp(0, (var(--p) - 0.11) / 0.5, 1)));
+    --e3: calc(clamp(0, (var(--p) - 0.08) / 0.5, 1) * clamp(0, (var(--p) - 0.08) / 0.5, 1) * (3 - 2 * clamp(0, (var(--p) - 0.08) / 0.5, 1)));
+    --e4: calc(clamp(0, (var(--p) - 0.05) / 0.5, 1) * clamp(0, (var(--p) - 0.05) / 0.5, 1) * (3 - 2 * clamp(0, (var(--p) - 0.05) / 0.5, 1)));
+  }
+  .scene { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--paper); }
+  .window { position: absolute; inset: 0; clip-path: var(--wide); }
+  .window::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(11 28 63 / 0.88), rgb(11 28 63 / 0.35) 60%, rgb(11 28 63 / 0.5)); opacity: var(--e2); }
+  img { width: 100%; height: 100%; object-fit: cover; object-position: 34% 50%; transform: scale(calc(1.45 - 0.42 * var(--e2) - 0.03 * var(--p))); }
+  h2 { font-size: clamp(2.6rem, 1.4rem + 6vw, 7.2rem); font-weight: 750; line-height: 1.25; }
+  .one, .two { position: absolute; }
+  .keep { display: inline-block; }
+  .one { inset-inline-start: max(var(--gutter), calc((100vw - 1360px) / 2 + var(--gutter))); top: 50%; max-width: 5em; color: var(--navy); --out: clamp(0, (var(--p) - 0.1) / 0.22, 1); opacity: calc(1 - var(--out)); transform: translate(calc(var(--out) * 32px), -50%); }
+  .two { inset-inline: var(--gutter); bottom: 13vh; text-align: center; color: #fff; --in: clamp(0, (var(--p) - 0.6) / 0.2, 1); opacity: var(--in); transform: translateY(calc((1 - var(--in)) * 90px)) scale(calc(0.9 + 0.1 * var(--in))); }
+  @media (max-width: 760px) {
+    .window { clip-path: var(--tall); }
+    .one { top: 24%; transform: translateY(calc(-50% - var(--out) * 50px)); }
+    .two { bottom: 20vh; }
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .gate { height: auto; }
+    .scene { position: relative; }
+    .one { inset: 0 var(--gutter) auto; top: auto; bottom: 34vh; max-width: none; text-align: center; color: #fff; opacity: 1; transform: none; }
+  }
+</style>
